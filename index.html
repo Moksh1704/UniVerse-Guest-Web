@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UniVerse - Campus Navigation</title>
+    
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary-blue: #002366;
+            --secondary-blue: #004080;
+            --accent-gold: #D4AF37;
+            --bg-light: #f4f6f9;
+            --white: #ffffff;
+            --text-dark: #333333;
+            --shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+        }
+
+        /* --- Header --- */
+        header {
+    background: linear-gradient(135deg, #001a4d, #002366);
+    color: white;
+    padding: 14px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.25);
+}
+
+        .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 200px;
+}
+
+        .brand img { 
+    height: 48px;
+    width: auto;
+    object-fit: contain;
+    background: white;
+    padding: 8px 12px;
+    border-radius: 8px;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.25);
+}
+        
+        .brand i.fallback-logo {
+            font-size: 2.5rem;
+            color: var(--accent-gold);
+        }
+
+        .brand h1 { 
+    font-size: 1.4rem; 
+    font-weight: 700;
+    color: #FFD700;
+    letter-spacing: 1px;
+}
+
+        .search-bar {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+            margin: 0 20px;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 12px 40px 12px 20px;
+            border-radius: 25px;
+            border: none;
+            font-size: 0.95rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .search-bar input:focus {
+            outline: 2px solid var(--accent-gold);
+        }
+
+        .search-bar i {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--primary-blue);
+        }
+
+        /* --- Hero Section --- */
+        .hero {
+            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--secondary-blue) 100%);
+            color: var(--white);
+            padding: 40px 20px; /* Reduced padding slightly since QR code is gone */
+            text-align: center;
+        }
+
+        .hero h2 { font-size: 2rem; margin-bottom: 10px; }
+        .hero p { color: rgba(255,255,255,0.8); font-size: 1.1rem; }
+
+        /* --- Main Content --- */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        /* --- Filters --- */
+        .filter-scroll {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+            scrollbar-width: none;
+        }
+        .filter-scroll::-webkit-scrollbar { display: none; }
+
+        .filter-btn {
+            background: var(--white);
+            border: 1px solid #ddd;
+            padding: 10px 22px;
+            border-radius: 25px;
+            cursor: pointer;
+            white-space: nowrap;
+            font-weight: 600;
+            color: var(--text-dark);
+            transition: all 0.2s;
+        }
+
+        .filter-btn:hover, .filter-btn.active {
+            background: var(--primary-blue);
+            color: var(--white);
+            border-color: var(--primary-blue);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        /* --- Grid --- */
+        .locations-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .location-card {
+            background: var(--white);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #eee;
+        }
+
+        .location-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .card-header {
+            background: var(--bg-light);
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .icon-box {
+            width: 45px;
+            height: 45px;
+            background: var(--primary-blue);
+            color: var(--accent-gold);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+        }
+
+        .card-body { padding: 20px; flex: 1; }
+        .card-body h3 { color: var(--primary-blue); margin-bottom: 5px; font-size: 1.15rem; }
+        .card-body p { color: #666; font-size: 0.9rem; margin-bottom: 15px; line-height: 1.5; }
+        
+        .badge {
+            display: inline-block;
+            padding: 5px 10px;
+            background: #e3e8f0;
+            color: var(--primary-blue);
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .card-footer {
+            padding: 15px;
+            border-top: 1px solid #eee;
+            background: #fafafa;
+        }
+
+        .btn-nav {
+            width: 100%;
+            padding: 12px;
+            background: var(--accent-gold);
+            color: var(--primary-blue);
+            border: none;
+            border-radius: 6px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            transition: background 0.2s;
+            font-size: 0.95rem;
+        }
+
+        .btn-nav:hover { background: #b5952f; }
+
+        /* --- Footer --- */
+        footer {
+            background: var(--primary-blue);
+            color: rgba(255,255,255,0.6);
+            text-align: center;
+            padding: 30px;
+            margin-top: 50px;
+            border-top: 4px solid var(--accent-gold);
+        }
+
+        /* Mobile Adjustments */
+        @media (max-width: 768px) {
+            header { flex-direction: column; gap: 15px; padding: 15px; }
+            .search-bar { width: 100%; margin: 0; max-width: none; }
+            .hero h2 { font-size: 1.5rem; }
+            .brand h1 { font-size: 1.2rem; }
+            .brand img { height: 50px; }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useMemo } = React;
+
+        // --- DATA (From the provided Excel file) ---
+        const LOCATIONS = [
+            { id: 1, name: "Algorithm", desc: "CSE classes", cat: "Academic", lat: 17.73035532, lng: 83.31825965 },
+            { id: 2, name: "Department of CSE", desc: "Computer science and Systems Engineering", cat: "Academic", lat: 17.73005719, lng: 83.317863 },
+            { id: 3, name: "Dept of IT & CA", desc: "Information Technology and Computer Applications", cat: "Academic", lat: 17.73036122, lng: 83.31768326 },
+            { id: 4, name: "Library", desc: "Library and knowledge center", cat: "Library", lat: 17.73011918, lng: 83.31893521 },
+            { id: 5, name: "Dept of ECE", desc: "Electronics and Communication Engineering", cat: "Academic", lat: 17.7302461, lng: 83.31957359 },
+            { id: 6, name: "The Digifac / Codeiam", desc: "Student club", cat: "Innovation", lat: 17.73043501, lng: 83.31967585 },
+            { id: 7, name: "Nasscom", desc: "Center of Excellence", cat: "Innovation", lat: 17.73004834, lng: 83.32016238 },
+            { id: 8, name: "Dept of Naval Arch", desc: "Naval Architecture and Marine Engineering", cat: "Academic", lat: 17.73058555, lng: 83.31997954 },
+            { id: 9, name: "A - Hub", desc: "Andhra University Incubation Hub", cat: "Innovation", lat: 17.73223042, lng: 83.32112059 },
+            { id: 10, name: "Dept of Instrumentation", desc: "Instrumentation Engineering", cat: "Academic", lat: 17.72890585, lng: 83.32370525 },
+            { id: 11, name: "Placement Office", desc: "AU College of Engineering Placements", cat: "Administration", lat: 17.72849417, lng: 83.32250911 },
+            { id: 12, name: "Dept of Chemical", desc: "Chemical Engineering", cat: "Academic", lat: 17.72843949, lng: 83.32170371 },
+            { id: 13, name: "Dept of Civil", desc: "Civil Engineering", cat: "Academic", lat: 17.72726827, lng: 83.31988142 },
+            { id: 14, name: "Dept of Metallurgical", desc: "Metallurgical Engineering", cat: "Academic", lat: 17.72767651, lng: 83.31945454 },
+            { id: 15, name: "Dept of Mechanical", desc: "Mechanical Engineering", cat: "Academic", lat: 17.72791799, lng: 83.31901254 },
+            { id: 16, name: "Dept of EEE", desc: "Electrical and Electronics Engineering", cat: "Academic", lat: 17.72891521, lng: 83.31840977 },
+            { id: 17, name: "Dept of Geo-Engineering", desc: "Geo-Engineering", cat: "Academic", lat: 17.72677899, lng: 83.32088583 },
+            { id: 18, name: "New Class Room Complex", desc: "NCRC", cat: "Academic", lat: 17.72915523, lng: 83.31740182 },
+            { id: 19, name: "Siemens Centre", desc: "Skill development center", cat: "Innovation", lat: 17.72831143, lng: 83.31944974 },
+            { id: 20, name: "Examination Block", desc: "Examination hall", cat: "Administration", lat: 17.7284264, lng: 83.318747 },
+            { id: 21, name: "AU Health Centre", desc: "Hospital", cat: "Health", lat: 17.72727891, lng: 83.32076018 },
+            { id: 22, name: "Dept of Architecture", desc: "Architecture", cat: "Academic", lat: 17.72639398, lng: 83.32013214 },
+            { id: 23, name: "Hotspot", desc: "Hotspot canteen", cat: "Food", lat: 17.72905566, lng: 83.31905761 },
+            { id: 24, name: "CSE Breeze", desc: "CSE Canteen", cat: "Food", lat: 17.72999532, lng: 83.31798776 },
+            { id: 25, name: "Chem Dept Canteen", desc: "Chem canteen", cat: "Food", lat: 17.7285937, lng: 83.32106881 },
+            { id: 26, name: "Mech Dept Canteen", desc: "Mech canteen", cat: "Food", lat: 17.72772874, lng: 83.31923928 },
+            { id: 27, name: "Union Bank", desc: "ATM", cat: "Bank", lat: 17.72807796, lng: 83.32086921 },
+            { id: 28, name: "IIPE", desc: "Indian Institute of Petroleum and Energy", cat: "Academic", lat: 17.73358268, lng: 83.32022057 },
+            { id: 29, name: "Dr YVS Murty Auditorium", desc: "Auditorium", cat: "Entertainment", lat: 17.73185311, lng: 83.32060136 },
+            { id: 30, name: "Basketball Court", desc: "AUCE BB Court", cat: "Sports", lat: 17.73004232, lng: 83.32048201 },
+            { id: 31, name: "Volleyball Court", desc: "AUCE Volleyball Court", cat: "Sports", lat: 17.72939541, lng: 83.32037119 },
+            { id: 32, name: "Administrative Office", desc: "Principal Office", cat: "Administration", lat: 17.72865647, lng: 83.31982274 },
+            { id: 33, name: "Engineering Ground", desc: "A.U Engineering College Ground", cat: "Sports", lat: 17.72968152, lng: 83.32196 },
+            { id: 34, name: "Bezawada Ruchulu", desc: "Canteen", cat: "Food", lat: 17.72957495, lng: 83.31975484 },
+            { id: 35, name: "Eng Chemistry", desc: "Applied Chemistry", cat: "Academic", lat: 17.72826255, lng: 83.32025062 },
+            { id: 36, name: "AU Girls Hostel", desc: "Girls Hostel", cat: "Hostel", lat: 17.72952719, lng: 83.32436513 },
+            { id: 37, name: "Boys Hostel", desc: "College of Engineering Hostel", cat: "Hostel", lat: 17.7299352, lng: 83.32819633 },
+            { id: 38, name: "Samatha Hostel", desc: "Boys Hostel", cat: "Hostel", lat: 17.73106253, lng: 83.32698714 },
+            { id: 39, name: "PG Block Hostel", desc: "Boys Hostel", cat: "Hostel", lat: 17.73249818, lng: 83.32355416 },
+            { id: 40, name: "Isaac Newton Hostel", desc: "Block 6 Boys Hostel", cat: "Hostel", lat: 17.73159537, lng: 83.32523795 },
+            { id: 41, name: "Vivekanand Hostel", desc: "Block-7 Boys Hostel", cat: "Hostel", lat: 17.73078649, lng: 83.32493836 },
+        ];
+
+        // --- Helper: Get Icon based on Category ---
+        const getCategoryIcon = (cat) => {
+            const map = {
+                'Academic': 'fa-graduation-cap',
+                'Library': 'fa-book',
+                'Innovation': 'fa-lightbulb',
+                'Administration': 'fa-building-columns',
+                'Health': 'fa-user-doctor',
+                'Food': 'fa-utensils',
+                'Bank': 'fa-building',
+                'Entertainment': 'fa-music',
+                'Sports': 'fa-basketball',
+                'Hostel': 'fa-bed'
+            };
+            return map[cat] || 'fa-map-marker-alt';
+        };
+
+        // --- Components ---
+
+        const Header = ({ search, setSearch }) => {
+            const [imgError, setImgError] = useState(false);
+            
+            return (
+                <header>
+                    <div className="brand">
+                        {imgError ? (
+                            <i className="fas fa-graduation-cap fallback-logo"></i>
+                        ) : (
+                            <img 
+                                src="https://z-cdn-media.chatglm.cn/files/a30c7888-30fb-4f30-8b43-3e7483c9b386.png?auth_key=1873066749-90a90b5b729d4d648d0cb63232e2e4c0-0-93830eb5e96ff1ddb197733950ad33a0" 
+                                alt="UniVerse Logo" 
+                                onError={() => setImgError(true)} 
+                            />
+                        )}
+                        <h1>UNIVERSE</h1>
+                    </div>
+                    <div className="search-bar">
+                        <i className="fas fa-search"></i>
+                        <input 
+                            type="text" 
+                            placeholder="Search location (e.g. CSE, Library, Canteen)..." 
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                        />
+                    </div>
+                </header>
+            );
+        };
+
+        const Hero = () => (
+            <section className="hero">
+                <h2>Campus Navigation</h2>
+                <p>Find your way around Andhra University College of Engineering.</p>
+            </section>
+        );
+
+        const Filters = ({ categories, activeCat, setActiveCat }) => (
+            <div className="filter-scroll">
+                <button 
+                    className={`filter-btn ${activeCat === 'All' ? 'active' : ''}`} 
+                    onClick={() => setActiveCat('All')}
+                >
+                    All Locations
+                </button>
+                {categories.map(cat => (
+                    <button 
+                        key={cat} 
+                        className={`filter-btn ${activeCat === cat ? 'active' : ''}`}
+                        onClick={() => setActiveCat(cat)}
+                    >
+                        {cat}
+                    </button>
+                ))}
+            </div>
+        );
+
+        const LocationCard = ({ location }) => {
+            const openMaps = () => {
+                const url = `https://www.google.com/maps/search/?api=1&query=${location.lat},${location.lng}`;
+                window.open(url, '_blank');
+            };
+
+            return (
+                <div className="location-card">
+                    <div className="card-header">
+                        <div className="icon-box">
+                            <i className={`fas ${getCategoryIcon(location.cat)}`}></i>
+                        </div>
+                        <span className="badge">{location.cat}</span>
+                    </div>
+                    <div className="card-body">
+                        <h3>{location.name}</h3>
+                        <p>{location.desc}</p>
+                    </div>
+                    <div className="card-footer">
+                        <button className="btn-nav" onClick={openMaps}>
+                            <i className="fas fa-location-arrow"></i> Get Directions
+                        </button>
+                    </div>
+                </div>
+            );
+        };
+
+        // --- Main App ---
+        const App = () => {
+            const [search, setSearch] = useState('');
+            const [activeCat, setActiveCat] = useState('All');
+
+            // Extract unique categories
+            const categories = useMemo(() => {
+                const cats = new Set(LOCATIONS.map(l => l.cat));
+                return Array.from(cats).sort();
+            }, []);
+
+            // Filter Logic
+            const filteredLocations = useMemo(() => {
+                return LOCATIONS.filter(loc => {
+                    const matchesSearch = loc.name.toLowerCase().includes(search.toLowerCase()) || 
+                                          loc.desc.toLowerCase().includes(search.toLowerCase());
+                    const matchesCat = activeCat === 'All' || loc.cat === activeCat;
+                    return matchesSearch && matchesCat;
+                });
+            }, [search, activeCat]);
+
+            return (
+                <div>
+                    <Header search={search} setSearch={setSearch} />
+                    <Hero />
+                    
+                    <main className="container">
+                        <Filters 
+                            categories={categories} 
+                            activeCat={activeCat} 
+                            setActiveCat={setActiveCat} 
+                        />
+
+                        {filteredLocations.length > 0 ? (
+                            <div className="locations-grid">
+                                {filteredLocations.map(loc => (
+                                    <LocationCard key={loc.id} location={loc} />
+                                ))}
+                            </div>
+                        ) : (
+                            <div style={{textAlign:'center', padding:'60px 20px', color:'#888'}}>
+                                <i className="fas fa-search" style={{fontSize:'3rem', marginBottom:'15px', color:'#ddd'}}></i>
+                                <h3 style={{color: 'var(--primary-blue)'}}>No locations found</h3>
+                                <p>Try adjusting your search or category filter.</p>
+                            </div>
+                        )}
+                    </main>
+
+                    <footer>
+                        <p>&copy; 2023 UniVerse Navigation. Andhra University College of Engineering.</p>
+                    </footer>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
